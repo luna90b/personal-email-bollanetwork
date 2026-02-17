@@ -1,89 +1,45 @@
-# Modelos de Resposta — Documentação Completa
+# Templates de Resposta — V1.1
 
-## Índice
-1. [Modelos Pré-definidos](#modelos-pre-definidos)
-2. [Como Criar Novos Modelos](#como-criar-novos-modelos)
-3. [Sistema de Templates](#sistema-de-templates)
-4. [Aprendizado Adaptativo](#aprendizado-adaptativo)
+## 4 Templates Padrão
 
----
+### 1. Suporte (`suporte`)
+**Tom:** Profissional, empático, resolve problemas
+**Estrutura:** Saudação → Reconhecimento → Solução → Ajuda extra → Despedida
+**Exemplo:** "Olá João, obrigado por entrar em contato! Vi que você está com dificuldade no acesso. Tente limpar o cache do navegador e acessar novamente. Se não resolver, me avisa que busco outra solução! Abraço!"
 
-## Modelos Pré-definidos
+### 2. Business (`business`)
+**Tom:** Profissional caloroso, focado em oportunidades
+**Estrutura:** Saudação → Contexto → Proposta de valor → Próximos passos
+**Exemplo:** "Olá Carlos, bom dia! Agradeço o interesse. O plano Pro seria ideal para vocês. Posso preparar uma proposta personalizada?"
 
-### 1. Suporte Técnico (`suporte`)
-- **Tom:** Profissional, empático, orientado a solução
-- **Quando usar:** Clientes com problemas técnicos, dúvidas sobre produtos/serviços
-- **Estrutura:** Saudação → Reconhecimento → Solução → Despedida
-- **Assinatura:** Equipe de Suporte
+### 3. Casual (`casual`)
+**Tom:** Informal, como amigo respondendo
+**Estrutura:** Saudação descontraída → Resposta direta → Despedida simples
+**Exemplo:** "E aí Pedro! Sobre o projeto, pode deixar que eu vejo isso amanhã. Qualquer coisa, é só chamar!"
 
-### 2. Comercial/Vendas (`vendas`)
-- **Tom:** Entusiasmado, persuasivo, focado em valor
-- **Quando usar:** Leads, propostas comerciais, follow-ups de venda
-- **Estrutura:** Saudação calorosa → Benefícios → CTA → Disponibilidade
-- **Assinatura:** Equipe Comercial
+### 4. Formal (`formal`) ⭐ PADRÃO
+**Tom:** Corporativo rigoroso, sem informalidade
+**Estrutura:** Prezado(a) → Acusar recebimento → Conteúdo → Atenciosamente
+**Exemplo:** "Prezado Sr. Silva, acusamos o recebimento de sua correspondência. A documentação será encaminhada ao setor competente. Atenciosamente,"
 
-### 3. Corporativo/Formal (`profissional`)
-- **Tom:** Formal, direto, respeitoso
-- **Quando usar:** Comunicações institucionais, parceiros, fornecedores
-- **Estrutura:** Prezado(a) → Conteúdo → Próximos passos → Atenciosamente
-- **Assinatura:** Atenciosamente
+## Criar Novos Templates
 
-### 4. Pessoal/Amigável (`casual`)
-- **Tom:** Informal, amigável, descontraído
-- **Quando usar:** Colegas, amigos, contatos pessoais
-- **Estrutura:** Saudação informal → Resposta direta → Despedida simples
-- **Assinatura:** (nome apenas)
+Todo template novo segue esta estrutura interna:
+- `name` — identificador único (lowercase, sem espaços)
+- `display_name` — nome bonito para exibição
+- `tone` — descrição detalhada do tom de voz
+- `format_template` — estrutura: Etapa1 → Etapa2 → Etapa3
+- `greeting` — saudação com `{nome}` para personalizar
+- `farewell` — despedida padrão
+- `examples` — 2 exemplos de respostas completas
 
-### 5. Assistente Pessoal (`assistente`)
-- **Tom:** Eficiente, organizado, prestativo
-- **Quando usar:** Agendamentos, organização, confirmações
-- **Estrutura:** Confirmação → Itens organizados → Ações → Disponibilidade
-- **Assinatura:** Assistente de [Nome]
+Isso garante que TODOS os templates sigam um padrão de qualidade.
 
----
+**Comando:** `email_manager.py --action create-mode --name "parceiro" --description "Tom colaborativo, de igual para igual"`
 
-## Como Criar Novos Modelos
+## Adaptar Templates
 
-### Via Comando:
-```bash
-python3 scripts/email_manager.py --action create-mode \
-    --name "parceiro" \
-    --description "Tom colaborativo e de igualdade. Para comunicação com parceiros de negócio."
-```
-
-### Padrão para Criação via AI:
-Ao criar um novo modelo, a AI usa o seguinte template padrão:
-
-```json
-{
-    "name": "identificador_lowercase",
-    "display_name": "Nome de Exibição",
-    "tone": "Descrição detalhada do tom de voz",
-    "format_template": "Estrutura: Etapa1 → Etapa2 → Etapa3",
-    "greeting": "Saudação padrão com {nome}",
-    "farewell": "Despedida padrão",
-    "examples": "2-3 exemplos de respostas completas",
-    "is_custom": true
-}
-```
-
-### Sugestões de Modelos Adicionais:
-- `onboarding` — Para novos clientes/funcionários
-- `cobranca` — Para cobranças educadas
-- `feedback` — Para solicitar/dar feedback
-- `newsletter` — Para comunicações em massa
-- `emergencia` — Para situações urgentes
-
----
-
-## Aprendizado Adaptativo
-
-O chefe pode ajustar o comportamento enviando instruções por email:
-
-**Exemplo de ajustes:**
-- "Responda mais curto" → Reduz tamanho das respostas
-- "Use mais emojis" → Adiciona emojis ao template
-- "Assine como BollaNetwork Team" → Atualiza assinatura
-- "Nunca diga 'infelizmente'" → Adiciona restrição
-
-Ajustes são salvos em `user_preferences` e `learning_history` para rastreabilidade.
+O Boss pode pedir ajustes:
+- "Responde mais curto" → Atualiza preferences
+- "Use menos emojis" → Ajusta template ativo
+- "Assine como BollaNetwork" → Atualiza farewell

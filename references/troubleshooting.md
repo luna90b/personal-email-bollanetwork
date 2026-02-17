@@ -1,107 +1,52 @@
-# Troubleshooting & FAQ
+# Resolução de Problemas — V1.1
 
-## Índice
-1. [Erros de Autenticação Gmail](#erros-de-autenticacao)
-2. [Erros de Banco de Dados](#erros-de-banco)
-3. [Erros de Envio/Recebimento](#erros-de-envio)
-4. [Erros de Tarefas](#erros-de-tarefas)
-5. [FAQ](#faq)
+## Gmail
 
----
+**"Invalid credentials"**
+→ App Password errada. Gere nova em https://myaccount.google.com/apppasswords
 
-## Erros de Autenticação Gmail
+**"IMAP not enabled"**
+→ Gmail → Configurações → Encaminhamento e POP/IMAP → Ativar IMAP
 
-### "Invalid credentials" / "Application-specific password required"
-- **Causa:** App Password incorreta ou não gerada
-- **Solução:**
-  1. Verifique que a verificação em 2 etapas está ATIVADA
-  2. Gere nova App Password em https://myaccount.google.com/apppasswords
-  3. Copie sem espaços (16 letras seguidas)
-  4. Reconfigure: `python3 scripts/setup_credentials.py --email ... --app-password ...`
+**"Too many connections"**
+→ Espere 10 min. Gmail limita ~15 conexões simultâneas.
 
-### "IMAP not enabled"
-- **Causa:** IMAP desabilitado no Gmail
-- **Solução:**
-  1. Gmail → Configurações (engrenagem) → Ver todas as configurações
-  2. Aba "Encaminhamento e POP/IMAP"
-  3. Seção IMAP → Selecionar "Ativar IMAP"
-  4. Salvar alterações
+## Banco de Dados
 
-### "Too many simultaneous connections"
-- **Causa:** Muitas conexões IMAP abertas
-- **Solução:** Aguarde 10 minutos. O Gmail limita a ~15 conexões simultâneas.
+**"Connection refused"**
+→ PostgreSQL parado. Execute: `sudo service postgresql start`
 
-### "Web login required" / "Less secure apps"
-- **Causa:** Google bloqueou acesso
-- **Solução:** Use App Password (não senha normal). O Google desativou "apps menos seguros".
+**"Table does not exist" (Supabase)**
+→ Execute o SQL de `data/supabase_schema.sql` no SQL Editor do Supabase
 
----
+**"Fernet key not found"**
+→ Reconfigure credenciais (gera nova chave). Dados antigos serão perdidos.
 
-## Erros de Banco de Dados
+## Scheduler
 
-### "Connection refused" (PostgreSQL)
-- **Causa:** PostgreSQL não está rodando
-- **Solução:** `sudo service postgresql start`
+**"Scheduler já rodando"**
+→ Normal. Use `--action stop` antes de `--action start` se quiser reiniciar.
 
-### "Authentication failed" (PostgreSQL)
-- **Causa:** Credenciais do banco incorretas
-- **Solução:** Reconfigure: `python3 scripts/setup_database.py --mode local`
+**Scheduler não checa no horário**
+→ Verifique fuso horário: `--action status`
+→ O scheduler usa o relógio do servidor
 
-### "Table does not exist" (Supabase)
-- **Causa:** Schema não foi executado no Supabase
-- **Solução:** Execute o SQL de `data/supabase_schema.sql` no SQL Editor do Supabase
+**"Fork falhou"**
+→ Sistema não suporta background process. Rode em foreground (Ctrl+C para parar).
 
-### "Fernet key not found"
-- **Causa:** Arquivo `.fernet_key` foi deletado
-- **Solução:** Reconfigure credenciais (nova chave será gerada): `python3 scripts/setup_credentials.py ...`
-  - ⚠️ Dados criptografados com a chave antiga serão irrecuperáveis
+## Tarefas
 
----
+**"BLOQUEADO: Comando destrutivo"**
+→ Normal — segurança. Reformule sem comandos perigosos (rm -rf, shutdown, etc.)
 
-## Erros de Envio/Recebimento
+**Falhou 3x**
+→ Leia o relatório de erro. O Agent explica o que tentou e sugere solução.
+→ Healing logs salvos em `data/healing_EMAILID.log`
 
-### Email não chega ao destinatário
-- Verifique pasta Spam do destinatário
-- Confirme que o SMTP testou OK: `python3 scripts/email_manager.py --action test`
-- Gmail pode limitar envios (~500/dia para contas pessoais)
+## Whitelist
 
-### Emails não aparecem como não lidos
-- O script pode ter marcado como lido. Use `BODY.PEEK` ao invés de `BODY` no fetch
+**Agent respondeu email indesejado**
+→ Bloqueie: `email_manager.py --action whitelist-block --email spam@lixo.com`
 
-### Encoding errado (caracteres estranhos)
-- O sistema usa UTF-8. Se o email original está em outro encoding, pode haver perdas
-
----
-
-## Erros de Tarefas
-
-### "BLOQUEADO: Comando potencialmente destrutivo"
-- **Causa:** Tarefa contém comandos perigosos (rm -rf, shutdown, etc.)
-- **Solução:** Normal — é proteção de segurança. Envie a tarefa reformulada.
-
-### "Timeout: tarefa excedeu X minutos"
-- **Causa:** Tarefa demorou demais
-- **Solução:** Quebre a tarefa em subtarefas menores
-
-### Tarefa executada mas relatório não enviado
-- Verifique conexão SMTP
-- Veja logs: `SELECT * FROM task_executions WHERE report_sent = FALSE`
-
----
-
-## FAQ
-
-**P: Posso usar com email Google Workspace?**
-R: Sim, desde que o admin permita App Passwords e IMAP.
-
-**P: Posso ter múltiplos emails configurados?**
-R: Atualmente, um email por instalação. Para múltiplos, duplique a skill.
-
-**P: Os emails são lidos por terceiros?**
-R: Não. Tudo roda no seu servidor/VPS. Nenhum dado sai para a Anthropic ou OpenClaw.
-
-**P: Como revogar o acesso?**
-R: Vá em https://myaccount.google.com/apppasswords e delete a senha do "OpenClaw Agent".
-
-**P: Posso usar com Outlook/Yahoo?**
-R: Não, esta skill é específica para Gmail. Os servidores IMAP/SMTP são hardcoded para Gmail.
+**Agent não responde email que deveria**
+→ Verifique se não está bloqueado: `--action whitelist-list`

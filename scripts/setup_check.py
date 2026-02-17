@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Personal Email BollaNetwork — Dependency Checker
-Verifica se todas as dependências estão instaladas e funcionando.
+Personal Email BollaNetwork V1.1 — Dependency Checker
+Verifica se tudo está instalado antes de configurar.
 """
 
 import sys
@@ -9,21 +9,15 @@ import subprocess
 import shutil
 
 REQUIRED_BINS = ["python3", "pip3"]
-REQUIRED_PACKAGES = [
-    "cryptography",
-    "psycopg2",
-    "dotenv",
-]
-OPTIONAL_PACKAGES = [
-    "supabase",
-]
+REQUIRED_PACKAGES = ["cryptography", "psycopg2", "dotenv", "apscheduler"]
+OPTIONAL_PACKAGES = ["supabase"]
 
 
 def check_binary(name: str) -> bool:
     return shutil.which(name) is not None
 
 
-def check_python_package(name: str) -> bool:
+def check_package(name: str) -> bool:
     try:
         __import__(name)
         return True
@@ -33,79 +27,56 @@ def check_python_package(name: str) -> bool:
 
 def main():
     print("=" * 55)
-    print("📧 Personal Email BollaNetwork — Verificação de Setup")
+    print("📧 Personal Email BollaNetwork V1.1 — Setup Check")
     print("=" * 55)
 
-    all_ok = True
+    ok = True
 
-    # --- Binários ---
-    print("\n🔧 Verificando binários do sistema...")
+    print("\n🔧 Binários do sistema:")
     for b in REQUIRED_BINS:
         found = check_binary(b)
-        status = "✅" if found else "❌"
-        print(f"  {status} {b}")
+        print(f"  {'✅' if found else '❌'} {b}")
         if not found:
-            all_ok = False
+            ok = False
 
-    # --- Python version ---
-    print(f"\n🐍 Python: {sys.version}")
+    print(f"\n🐍 Python: {sys.version.split()[0]}")
     if sys.version_info < (3, 8):
-        print("  ❌ Python 3.8+ é necessário!")
-        all_ok = False
+        print("  ❌ Precisa de Python 3.8 ou superior!")
+        ok = False
     else:
-        print("  ✅ Versão compatível")
+        print("  ✅ Versão OK")
 
-    # --- Pacotes obrigatórios ---
-    print("\n📦 Verificando pacotes Python obrigatórios...")
+    print("\n📦 Pacotes obrigatórios:")
     missing = []
     for pkg in REQUIRED_PACKAGES:
-        found = check_python_package(pkg)
-        status = "✅" if found else "❌"
-        print(f"  {status} {pkg}")
+        found = check_package(pkg)
+        print(f"  {'✅' if found else '❌'} {pkg}")
         if not found:
             missing.append(pkg)
-            all_ok = False
+            ok = False
 
-    # --- Pacotes opcionais ---
-    print("\n📦 Verificando pacotes opcionais...")
+    print("\n📦 Pacotes opcionais:")
     for pkg in OPTIONAL_PACKAGES:
-        found = check_python_package(pkg)
-        status = "✅" if found else "⚠️  (opcional)"
-        print(f"  {status} {pkg}")
+        found = check_package(pkg)
+        print(f"  {'✅' if found else '⚠️  (opcional)'} {pkg}")
 
-    # --- PostgreSQL ---
-    print("\n🐘 Verificando PostgreSQL...")
+    print("\n🐘 PostgreSQL:")
     if check_binary("psql"):
         print("  ✅ psql encontrado")
-        try:
-            result = subprocess.run(
-                ["psql", "--version"],
-                capture_output=True, text=True, timeout=5
-            )
-            print(f"  ℹ️  {result.stdout.strip()}")
-        except Exception:
-            pass
     else:
-        print("  ⚠️  psql não encontrado (necessário apenas se usar PostgreSQL local)")
+        print("  ⚠️  psql não encontrado (só precisa se usar PostgreSQL local)")
 
-    # --- Resultado ---
     print("\n" + "=" * 55)
-    if all_ok:
-        print("✅ TUDO PRONTO! Todas as dependências estão instaladas.")
-        print("   Próximo passo: configurar credenciais do Gmail.")
+    if ok:
+        print("✅ TUDO PRONTO! Pode prosseguir com a configuração.")
     else:
-        print("❌ FALTAM DEPENDÊNCIAS. Instale com:")
-        print(f"   pip3 install -r {get_script_dir()}/requirements.txt")
-        if not check_binary("psql"):
-            print("   Para PostgreSQL local: sudo apt install postgresql postgresql-client")
+        import os
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        print("❌ FALTAM COISAS. Instale com:")
+        print(f"   pip3 install -r {script_dir}/requirements.txt")
     print("=" * 55)
 
-    return 0 if all_ok else 1
-
-
-def get_script_dir():
-    import os
-    return os.path.dirname(os.path.abspath(__file__))
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
